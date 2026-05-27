@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Duckling & Muraty</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#08111f;
+overflow:hidden;
+font-family:'Press Start 2P', cursive;
+color:white;
+}
+
+#game{
+width:100vw;
+height:100vh;
+position:relative;
+overflow:hidden;
+background:linear-gradient(to bottom,#102040,#08111f);
+}
+
+#stars{
+position:absolute;
+width:100%;
+height:100%;
+background-image:
+radial-gradient(white 1px, transparent 1px);
+background-size:60px 60px;
+opacity:.12;
+}
+
+#rain{
+position:absolute;
+width:100%;
+height:100%;
+overflow:hidden;
+}
+
+.drop{
+position:absolute;
+width:2px;
+height:20px;
+background:#8ec5ff;
+opacity:.4;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+from{
+transform:translateY(-100vh);
+}
+to{
+transform:translateY(100vh);
+}
+}
+
+#title{
+position:absolute;
+top:30px;
+width:100%;
+text-align:center;
+font-size:18px;
+color:#9ed1ff;
+text-shadow:0 0 10px #5da9ff;
+}
+
+#music{
+position:absolute;
+top:80px;
+width:100%;
+text-align:center;
+font-size:10px;
+opacity:.4;
+}
+
+#scene{
+position:absolute;
+bottom:230px;
+width:100%;
+height:260px;
+}
+
+.character{
+position:absolute;
+bottom:0;
+width:140px;
+transition:.8s;
+animation:bob 2s infinite alternate;
+}
+
+@keyframes bob{
+from{
+transform:translateY(0px);
+}
+to{
+transform:translateY(-5px);
+}
+}
+
+#murat{
+left:10%;
+}
+
+#eve{
+right:10%;
+}
+
+.dialogue-box{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:92%;
+background:rgba(0,0,0,.75);
+border:4px solid #89c6ff;
+border-radius:14px;
+padding:20px;
+min-height:220px;
+line-height:1.8;
+}
+
+#speaker{
+color:#89c6ff;
+margin-bottom:15px;
+font-size:12px;
+}
+
+#dialogue{
+font-size:11px;
+white-space:pre-line;
+min-height:110px;
+}
+
+#choices{
+margin-top:18px;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+button{
+background:#173055;
+color:white;
+border:2px solid #89c6ff;
+padding:12px;
+font-family:'Press Start 2P', cursive;
+font-size:9px;
+cursor:pointer;
+transition:.2s;
+}
+
+button:hover{
+background:#28518c;
+transform:scale(1.02);
+}
+
+#ending{
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.92);
+display:none;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:40px;
+line-height:2;
+font-size:12px;
+animation:fade 3s;
+z-index:20;
+}
+
+.kiss{
+font-size:14px;
+margin:20px 0;
+animation:fade 2s infinite alternate;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+}
+to{
+opacity:1;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="stars"></div>
+<div id="rain"></div>
+
+<div id="title">DUCKLING & MURATY</div>
+
+<div id="music">
+♪ soft acoustic rainy night ♪
+</div>
+
+<div id="scene">
+
+<div class="character" id="murat">
+<svg viewBox="0 0 100 140" width="140">
+<rect width="100" height="140" fill="transparent"/>
+<rect x="30" y="20" width="40" height="40" fill="#f2d2b6"/>
+<rect x="25" y="10" width="50" height="25" fill="#26180f"/>
+<rect x="20" y="60" width="60" height="50" fill="#324760"/>
+<rect x="30" y="110" width="15" height="30" fill="#222"/>
+<rect x="55" y="110" width="15" height="30" fill="#222"/>
+</svg>
+</div>
+
+<div class="character" id="eve">
+<svg viewBox="0 0 100 140" width="140">
+<rect width="100" height="140" fill="transparent"/>
+<rect x="30" y="20" width="40" height="40" fill="#f7d7c4"/>
+<rect x="20" y="10" width="60" height="45" fill="#351625"/>
+<rect x="20" y="60" width="60" height="50" fill="#1f1f1f"/>
+<rect x="30" y="110" width="15" height="30" fill="#222"/>
+<rect x="55" y="110" width="15" height="30" fill="#222"/>
+</svg>
+</div>
+
+</div>
+
+<div class="dialogue-box">
+
+<div id="speaker">Narrator</div>
+
+<div id="dialogue"></div>
+
+<div id="choices"></div>
+
+</div>
+
+<div id="ending"></div>
+
+</div>
+
+<script>
+
+const rain=document.getElementById("rain");
+
+for(let i=0;i<140;i++){
+
+const drop=document.createElement("div");
+
+drop.classList.add("drop");
+
+drop.style.left=Math.random()*100+"vw";
+
+drop.style.animationDuration=(Math.random()*1+.6)+"s";
+
+drop.style.opacity=Math.random();
+
+rain.appendChild(drop);
+
+}
+
+let trust=0;
+let attraction=0;
+let secret=0;
+
+const speaker=document.getElementById("speaker");
+const dialogue=document.getElementById("dialogue");
+const choices=document.getElementById("choices");
+
+const scenes=[
+
+/* PARK */
+
+{
+speaker:"Narrator",
+text:`The city glowed blue beneath the rain.
+
+Duckling spotted Muraty waiting near the park entrance.
+
+He looked nervous...
+but happy to see her.`,
+choices:[
+{
+text:"Wave at him first",
+next:1,
+trust:1
+},
+{
+text:"Quietly walk beside him",
+next:1,
+attraction:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"You actually came..."
+
+He smiled awkwardly.
+
+"You look really pretty tonight."`,
+choices:[
+{
+text:"'You're nervous, aren't you?'",
+next:2,
+secret:1
+},
+{
+text:"Smile shyly",
+next:2,
+attraction:1
+}
+]
+},
+
+{
+speaker:"Narrator",
+text:`The two of you started walking through the rainy park together.
+
+The umbrella barely fit both of you.`,
+choices:[
+{
+text:"Move closer to him",
+next:3,
+attraction:2
+},
+{
+text:"Ask if he's cold",
+next:3,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"I kept imagining tonight in my head."
+
+He laughed softly.
+
+"...I didn't expect it to feel this nice already."`,
+choices:[
+{
+text:"'Me too.'",
+next:4,
+attraction:2
+},
+{
+text:"Tease him a little",
+next:4,
+secret:1
+}
+]
+},
+
+/* CAFE */
+
+{
+speaker:"Narrator",
+text:`A warm little café glowed against the rainy street.
+
+The smell of coffee and rain filled the air.`,
+choices:[
+{
+text:"Sit beside Muraty",
+next:5,
+attraction:2
+},
+{
+text:"Sit across from him",
+next:5,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"This place feels weirdly cozy."
+
+He looked outside at the rain.
+
+"...kind of like tonight."`,
+choices:[
+{
+text:"Look at him quietly",
+next:6,
+attraction:2
+},
+{
+text:"Ask what he means",
+next:6,
+trust:1
+}
+]
+},
+
+{
+speaker:"Narrator",
+text:`Muraty smiled into his cup.
+
+He looked calmer now.`,
+choices:[
+{
+text:"Tell him he's cute when relaxed",
+next:7,
+attraction:2
+},
+{
+text:"Laugh softly",
+next:7,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"You're easier to talk to than I expected."
+
+His cheeks turned slightly red after saying it.`,
+choices:[
+{
+text:"'You're adorable.'",
+next:8,
+attraction:2
+},
+{
+text:"Look away shyly",
+next:8,
+trust:1
+}
+]
+},
+
+/* ARCADE */
+
+{
+speaker:"Narrator",
+text:`Later that night,
+you both stopped by a tiny retro arcade.
+
+Neon lights reflected across the floor.`,
+choices:[
+{
+text:"Challenge Muraty to a game",
+next:9,
+secret:1
+},
+{
+text:"Watch him play first",
+next:9,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"Okay...
+I'm warning you right now.
+
+I get competitive."`,
+choices:[
+{
+text:"'That's kind of attractive.'",
+next:10,
+attraction:2
+},
+{
+text:"Laugh at him",
+next:10,
+secret:1
+}
+]
+},
+
+{
+speaker:"Narrator",
+text:`Muraty celebrated winning dramatically.
+
+It was impossible not to laugh.`,
+choices:[
+{
+text:"Laugh together",
+next:11,
+secret:1
+},
+{
+text:"Call him adorable",
+next:11,
+attraction:2
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"I haven't laughed this much in a while."
+
+He looked at Duckling for a moment longer than usual.`,
+choices:[
+{
+text:"Smile back softly",
+next:12,
+attraction:2
+},
+{
+text:"Ask if he's having fun",
+next:12,
+trust:1
+}
+]
+},
+
+/* TRAIN STATION */
+
+{
+speaker:"Narrator",
+text:`The last train station was almost empty.
+
+Rainwater reflected blue lights across the platform.`,
+choices:[
+{
+text:"Stand close beside him",
+next:13,
+attraction:2
+},
+{
+text:"Watch the rain together",
+next:13,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"I kind of don't want tonight to end."
+
+His voice sounded quieter now.`,
+choices:[
+{
+text:"Hold his hand",
+next:14,
+attraction:3
+},
+{
+text:"Lean gently against him",
+next:14,
+trust:2
+}
+]
+},
+
+{
+speaker:"Narrator",
+text:`For a while...
+
+neither of you spoke.
+
+The city suddenly felt very far away.`,
+choices:[
+{
+text:"Look into his eyes",
+next:15,
+attraction:3
+},
+{
+text:"Stay beside him quietly",
+next:15,
+trust:1
+}
+]
+},
+
+{
+speaker:"Muraty",
+text:`"Tonight felt unreal."
+
+He smiled softly.
+
+"...but I don't want to forget any of it."`,
+choices:[
+{
+text:"Move closer to him",
+next:"ending",
+attraction:3
+},
+{
+text:"Smile quietly",
+next:"ending",
+trust:1
+}
+]
+}
+
+];
+
+function showScene(index){
+
+if(index==="ending"){
+showEnding();
+return;
+}
+
+const scene=scenes[index];
+
+speaker.innerHTML=scene.speaker;
+
+dialogue.innerHTML=scene.text;
+
+choices.innerHTML="";
+
+scene.choices.forEach(choice=>{
+
+const btn=document.createElement("button");
+
+btn.innerText=choice.text;
+
+btn.onclick=()=>{
+
+if(choice.trust) trust+=choice.trust;
+if(choice.attraction) attraction+=choice.attraction;
+if(choice.secret) secret+=choice.secret;
+
+showScene(choice.next);
+
+};
+
+choices.appendChild(btn);
+
+});
+
+}
+
+function showEnding(){
+
+const ending=document.getElementById("ending");
+
+ending.style.display="flex";
+
+if(secret>=3){
+
+ending.innerHTML=`
+
+<div>
+
+🎸 SECRET SERENADE ENDING 🎸
+
+<br><br>
+
+As the rain slowly faded,
+Muraty suddenly stopped beneath a quiet streetlight.
+
+He looked embarrassed for a second...
+
+then softly started singing to Duckling.
+
+<br><br>
+
+The city felt warm.
+Almost unreal.
+
+<br><br>
+
+Duckling couldn't stop smiling.
+
+<br><br>
+
+"Muraty...
+that's unfairly romantic."
+
+<br><br>
+
+He laughed softly.
+
+"Maybe tonight was always meant to happen."
+
+</div>
+
+`;
+
+return;
+
+}
+
+if(attraction>=12){
+
+ending.innerHTML=`
+
+<div>
+
+💙 PERFECT NIGHT ENDING 💙
+
+<div class="kiss">✦ silhouette kiss ✦</div>
+
+Duckling slowly stepped closer beneath the fading rain.
+
+For one quiet moment,
+everything felt still.
+
+<br><br>
+
+Muraty looked nervous...
+
+but when Duckling kissed him softly,
+he smiled like he never wanted the night to end.
+
+<br><br>
+
+Some nights stay with you forever.
+
+</div>
+
+`;
+
+return;
+
+}
+
+ending.innerHTML=`
+
+<div>
+
+🌧️ ROMANTIC ENDING 🌧️
+
+The train station slowly became quieter.
+
+But neither of them wanted to say goodbye yet.
+
+<br><br>
+
+Muraty smiled softly at Duckling.
+
+<br><br>
+
+"I'm lucky to have you."
+
+<br><br>
+
+And beneath the rainy blue city lights...
+
+something beautiful quietly began.
+
+</div>
+
+`;
+
+}
+
+showScene(0);
+
+</script>
+
+</body>
+</html>
